@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this package are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-12
+
+First release: the corporate theme every printed document of Han Dijit desktop programs is drawn
+with. `doc-template`, `print` and `report` read it and define no look of their own.
+
+### Added
+
+- `@handijitcom/document-theme/styles.css`, drawn from the approved print templates with their
+  measurements and no brand marks: letterhead, one-line footer, numbered section bars, field
+  boxes, checkbox rows, ruled free text, line table with an accent head row, totals with a dark
+  grand total, approval and stamp boxes, ID card, product label, 60 × 40 mm maintenance sticker
+  and 35 × 70 mm key tag (with a die line guide); A4, A5, receipt, card and label looks;
+  black-only receipts, labels and `hd-doc--mono`. Every value is one of `@handijitcom/ui`'s
+  theme-independent tokens.
+- `PAPERS`: A4, A5 (upright and landscape), 80 mm and 58 mm rolls, CR80 cards and 35 × 70,
+  40 × 30, 50 × 30, 60 × 40 and 100 × 50 mm labels, with margins, kind and root classes;
+  `LABEL_GAP_MM`; `KEY_TAG_CUT`.
+- `pageStyle`: the `@page` rules of a paper, with a roll's length, "Sayfa n / m" page numbers and
+  the continuation pages' running head.
+- `renderLetterhead` and `renderFooter`: the user's company identity as escaped HTML.
+- `DOC_CLASSES`: the stylesheet's class names.
+
+[Unreleased]: https://github.com/handijit/document-theme/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/handijit/document-theme/releases/tag/v1.0.0

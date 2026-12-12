@@ -1,0 +1,11 @@
+{
+  "extends": "@handijitcom/config/tsconfig/library.json",
+  "compilerOptions": {
+    // Node 24 (the engines floor), Electron's renderer and every evergreen browser run ES2023
+    // natively; nothing to downlevel.
+    "target": "ES2023",
+    // No DOM: the helpers build strings, so they run in Electron's main process, a page or a
+    // worker alike, and a browser-only API is a type error.
+    "lib": ["ES2023"]
+  }
+}

@@ -1,0 +1,943 @@
+/*
+ * @handijitcom/document-theme: the corporate look of every printed document of Han Dijit desktop
+ * programs, drawn from the approved print templates (service work order, letterhead, maintenance
+ * sticker, key tag) with their measurements. Load it after @handijitcom/ui/tokens.css (and
+ * fonts.css): every colour, face and weight is one of ui's theme-independent tokens. Black text and
+ * dark bars; the corporate cobalt on the table head row, accent labels and the footer rule.
+ * Receipts, labels and hd-doc--mono are black only, for thermal and mono printers.
+ */
+
+/* Root and its colour roles ------------------------------------------------------------------ */
+
+.hd-doc {
+  --hd-doc-ink: black;
+  --hd-doc-paper: white;
+  --hd-doc-accent: var(--hd-cobalt-600);
+  --hd-doc-muted: var(--hd-ink-600);
+  --hd-doc-line: 0.25mm;
+  --hd-doc-hairline: 0.15mm;
+
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--hd-doc-paper);
+  color: var(--hd-doc-ink);
+  font-family: var(--hd-font-body);
+  font-size: 8pt;
+  font-weight: var(--hd-font-weight-regular);
+  line-height: 1.35;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.hd-doc *,
+.hd-doc *::before,
+.hd-doc *::after {
+  box-sizing: border-box;
+}
+
+/* Thermal paper and mono printers: black only, no greys to dither. */
+.hd-doc--mono,
+.hd-doc--receipt,
+.hd-doc--label {
+  --hd-doc-accent: black;
+  --hd-doc-muted: black;
+}
+
+.hd-doc--receipt {
+  font-size: 8.5pt;
+  line-height: 1.3;
+}
+
+.hd-doc--card,
+.hd-doc--label {
+  font-size: 7pt;
+  line-height: 1.2;
+}
+
+/* Page frame: a table whose head and foot repeat on every page --------------------------------- */
+
+.hd-page {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.hd-page > thead > tr > td,
+.hd-page > tfoot > tr > td {
+  padding: 0;
+}
+
+.hd-page__body {
+  vertical-align: top;
+}
+
+.hd-sheet + .hd-sheet {
+  break-before: page;
+}
+
+/* Running text ------------------------------------------------------------------------------- */
+
+.hd-doc h1,
+.hd-doc h2,
+.hd-doc h3 {
+  font-family: var(--hd-font-display);
+  font-weight: var(--hd-font-weight-semibold);
+  line-height: 1.15;
+  break-after: avoid;
+}
+
+.hd-doc h1 {
+  margin: 0 0 0.5em;
+  font-size: 1.6em;
+}
+
+.hd-doc h2 {
+  margin: 1.2em 0 0.4em;
+  font-size: 1.3em;
+}
+
+.hd-doc h3 {
+  margin: 1em 0 0.3em;
+  font-size: 1.1em;
+}
+
+.hd-doc p {
+  margin: 0 0 0.6em;
+  orphans: 3;
+  widows: 3;
+}
+
+.hd-doc img {
+  max-width: 100%;
+}
+
+/* Letterhead: logo and company left, title and mono subtitle right (first page) ------------------ */
+
+.hd-letterhead {
+  display: flex;
+  align-items: flex-start;
+  gap: 5mm;
+  margin-bottom: 4mm;
+}
+
+.hd-letterhead__logo {
+  display: block;
+  flex: none;
+  max-width: 45mm;
+  max-height: 12mm;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.hd-letterhead__company {
+  flex: 1;
+  min-width: 0;
+}
+
+.hd-letterhead__name {
+  font-family: var(--hd-font-display);
+  font-size: 11pt;
+  font-weight: var(--hd-font-weight-semibold);
+  line-height: 1.15;
+}
+
+.hd-letterhead__info {
+  font-family: var(--hd-font-mono);
+  font-size: 6pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.hd-letterhead__document {
+  flex: none;
+  max-width: 50%;
+  text-align: right;
+}
+
+.hd-letterhead__title {
+  font-family: var(--hd-font-display);
+  font-size: 15pt;
+  font-weight: var(--hd-font-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.hd-letterhead__subtitle {
+  margin-top: 1.2mm;
+  color: var(--hd-doc-accent);
+  font-family: var(--hd-font-mono);
+  font-size: 5.6pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.1em;
+}
+
+.hd-doc--a5 .hd-letterhead {
+  gap: 3mm;
+}
+
+.hd-doc--a5 .hd-letterhead__logo {
+  max-width: 30mm;
+  max-height: 10mm;
+}
+
+.hd-doc--a5 .hd-letterhead__title {
+  font-size: 12pt;
+}
+
+.hd-doc--receipt .hd-letterhead,
+.hd-doc--card .hd-letterhead {
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+  margin-bottom: 2mm;
+  padding-bottom: 2mm;
+  border-bottom: var(--hd-doc-line) dashed var(--hd-doc-ink);
+  text-align: center;
+}
+
+.hd-doc--receipt .hd-letterhead__logo {
+  max-width: 40mm;
+  max-height: 14mm;
+  object-position: center;
+  filter: grayscale(1);
+}
+
+.hd-doc--receipt .hd-letterhead__document,
+.hd-doc--card .hd-letterhead__document {
+  max-width: none;
+  text-align: center;
+}
+
+.hd-doc--receipt .hd-letterhead__title {
+  font-size: 12pt;
+}
+
+/* Footer: the accent rule and one mono line ---------------------------------------------------- */
+
+.hd-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5mm 6mm;
+  margin-top: 3.5mm;
+  padding-top: 2.4mm;
+  border-top: 0.5mm solid var(--hd-doc-accent);
+  font-family: var(--hd-font-mono);
+  font-size: 5.6pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.1em;
+}
+
+.hd-footer__start,
+.hd-footer__end {
+  min-width: 0;
+}
+
+.hd-footer__end {
+  text-align: right;
+}
+
+.hd-doc--receipt .hd-footer {
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2mm;
+  padding-top: 1.5mm;
+  border-top: var(--hd-doc-line) dashed var(--hd-doc-ink);
+  font-size: 6.5pt;
+  text-align: center;
+}
+
+.hd-doc--receipt .hd-footer__end {
+  text-align: center;
+}
+
+/* Section bar: "01 · MÜŞTERİ" in mono capitals on a dark bar ------------------------------------ */
+
+.hd-section {
+  display: flex;
+  align-items: center;
+  min-height: 5.2mm;
+  margin-top: 4mm;
+  padding: 0 2mm;
+  background: var(--hd-doc-ink);
+  color: var(--hd-doc-paper);
+  font-family: var(--hd-font-mono);
+  font-size: 6.2pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.12em;
+  break-after: avoid;
+}
+
+/* Field boxes: a grid of four columns; each box has a small mono label over its value ----------- */
+
+.hd-boxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0 var(--hd-doc-line) var(--hd-doc-line) 0;
+  break-inside: avoid;
+}
+
+.hd-boxes--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hd-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 9mm;
+  margin: 0 calc(-1 * var(--hd-doc-line)) calc(-1 * var(--hd-doc-line)) 0;
+  padding: 0.9mm 1.6mm 1mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+}
+
+.hd-field--2 {
+  grid-column: span 2;
+}
+
+.hd-field--3 {
+  grid-column: span 3;
+}
+
+.hd-field--4 {
+  grid-column: span 4;
+}
+
+.hd-field__label {
+  font-family: var(--hd-font-mono);
+  font-size: 5.2pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.hd-field--accent .hd-field__label {
+  color: var(--hd-doc-accent);
+}
+
+.hd-field__value {
+  margin-top: auto;
+  padding-top: 0.6mm;
+  font-size: 8.5pt;
+  font-weight: var(--hd-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* The document's own number: mono, in the accent colour. */
+.hd-field--key .hd-field__value {
+  color: var(--hd-doc-accent);
+  font-family: var(--hd-font-mono);
+  font-size: 9pt;
+}
+
+/* A field list (label and value pairs) for receipts and labels. */
+.hd-fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 3mm;
+  row-gap: 0.3mm;
+  margin: 0;
+}
+
+.hd-fields dt {
+  font-family: var(--hd-font-mono);
+  font-size: 0.85em;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.06em;
+}
+
+.hd-fields dd {
+  margin: 0;
+  font-weight: var(--hd-font-weight-medium);
+}
+
+/* Checkbox rows: data-driven options, a checked one filled ------------------------------------ */
+
+.hd-checks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.8mm 2mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 7pt;
+}
+
+.hd-checks--boxed {
+  padding: 2.6mm 2mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  border-top: 0;
+}
+
+.hd-field .hd-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 3.5mm;
+  margin-top: 1mm;
+  font-size: 6.2pt;
+}
+
+.hd-check {
+  display: flex;
+  align-items: center;
+  gap: 1.6mm;
+  min-width: 0;
+}
+
+.hd-check::before {
+  content: "";
+  flex: none;
+  width: 3mm;
+  height: 3mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+}
+
+.hd-field .hd-check::before {
+  width: 2.6mm;
+  height: 2.6mm;
+}
+
+.hd-check--on::before {
+  background: var(--hd-doc-ink);
+  box-shadow: inset 0 0 0 0.55mm var(--hd-doc-paper);
+}
+
+/* Ruled free text: 5 mm lines, the text sitting on them --------------------------------------- */
+
+.hd-lines {
+  min-height: 20mm;
+  padding: 0 2mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  border-top: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 4.88mm,
+    var(--hd-doc-ink) 4.88mm 5mm
+  );
+  background-clip: content-box;
+  font-size: 8pt;
+  line-height: 5mm;
+  white-space: pre-line;
+}
+
+/* Line table: accent head row, hairline rows and columns, framed -------------------------------- */
+
+.hd-table {
+  width: 100%;
+  margin: 0;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  border-collapse: collapse;
+}
+
+.hd-table thead {
+  display: table-header-group;
+}
+
+.hd-table th {
+  height: 5.6mm;
+  padding: 0 1.6mm;
+  background: var(--hd-doc-accent);
+  color: var(--hd-doc-paper);
+  font-family: var(--hd-font-mono);
+  font-size: 5.2pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.08em;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.hd-table td {
+  height: 5.6mm;
+  padding: 0.8mm 1.6mm;
+  border: var(--hd-doc-hairline) solid var(--hd-doc-ink);
+  vertical-align: middle;
+}
+
+.hd-table tr {
+  break-inside: avoid;
+}
+
+.hd-table tfoot td {
+  border-top: var(--hd-doc-line) solid var(--hd-doc-ink);
+  font-weight: var(--hd-font-weight-semibold);
+}
+
+.hd-doc .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Under the table: a note on the left, the totals block on the right ----------------------------- */
+
+.hd-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6mm;
+  break-inside: avoid;
+}
+
+.hd-summary > :first-child:not(.hd-totals) {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2mm;
+  font-size: 6.4pt;
+}
+
+.hd-totals {
+  flex: none;
+  min-width: 50mm;
+  margin: 0 0 0 auto;
+  border-collapse: collapse;
+  break-inside: avoid;
+}
+
+.hd-totals td {
+  height: 6mm;
+  padding: 0 1.6mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  font-family: var(--hd-font-mono);
+  font-weight: var(--hd-font-weight-medium);
+  vertical-align: middle;
+}
+
+.hd-totals td:first-child {
+  font-size: 5.4pt;
+  letter-spacing: 0.08em;
+}
+
+.hd-totals td:last-child {
+  border-left-width: var(--hd-doc-hairline);
+  font-size: 6.4pt;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The last row is the grand total: white on the dark bar. */
+.hd-totals tr:last-child td {
+  background: var(--hd-doc-ink);
+  color: var(--hd-doc-paper);
+}
+
+.hd-totals tr:last-child td:last-child {
+  border-left-color: var(--hd-doc-paper);
+  font-size: 7.5pt;
+}
+
+.hd-doc--receipt .hd-table {
+  border: 0;
+}
+
+.hd-doc--receipt .hd-table th {
+  height: auto;
+  padding: 0.6mm 0.5mm;
+  border-bottom: var(--hd-doc-line) solid var(--hd-doc-ink);
+  background: none;
+  color: var(--hd-doc-ink);
+}
+
+.hd-doc--receipt .hd-table td {
+  height: auto;
+  padding: 0.5mm;
+  border: 0;
+}
+
+.hd-doc--receipt .hd-totals {
+  width: 100%;
+}
+
+.hd-doc--receipt .hd-totals td {
+  height: 5mm;
+}
+
+.hd-doc--receipt .hd-totals td:first-child {
+  font-size: 6.5pt;
+}
+
+.hd-doc--receipt .hd-totals td:last-child {
+  font-size: 8pt;
+}
+
+.hd-doc--receipt .hd-totals tr:last-child td:last-child {
+  font-size: 9.5pt;
+}
+
+/* Notes, small text, dividers ---------------------------------------------------------------- */
+
+.hd-muted {
+  color: var(--hd-doc-muted);
+}
+
+.hd-mono {
+  font-family: var(--hd-font-mono);
+}
+
+.hd-center {
+  text-align: center;
+}
+
+.hd-text {
+  white-space: pre-line;
+}
+
+.hd-note {
+  margin-top: 2mm;
+  font-size: 6.4pt;
+  break-inside: avoid;
+}
+
+.hd-rule {
+  height: 0;
+  margin: 2mm 0;
+  border: 0;
+  border-top: var(--hd-doc-line) dashed var(--hd-doc-ink);
+}
+
+/* Approval and handover boxes: label, statement, caption at the foot ---------------------------- */
+
+.hd-signs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6mm;
+  margin-top: 4mm;
+  break-inside: avoid;
+}
+
+.hd-signs > * {
+  display: flex;
+  flex-direction: column;
+  min-height: 20mm;
+  padding: 0.9mm 1.6mm 1.2mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  font-size: 6.4pt;
+}
+
+/* A box with room for a company stamp (kaşe) as well. */
+.hd-signs > .hd-signs__stamp {
+  min-height: 30mm;
+}
+
+.hd-sign__title {
+  margin-bottom: 1mm;
+  font-family: var(--hd-font-mono);
+  font-size: 5.2pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.hd-sign__caption {
+  margin-top: auto;
+  font-family: var(--hd-font-mono);
+  font-size: 4.8pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.hd-doc--receipt .hd-signs {
+  gap: 3mm;
+  margin-top: 3mm;
+}
+
+.hd-doc--receipt .hd-signs > * {
+  min-height: 14mm;
+}
+
+/* Page flow ---------------------------------------------------------------------------------- */
+
+.hd-keep {
+  break-inside: avoid;
+}
+
+.hd-page-break {
+  break-after: page;
+}
+
+/* Images: charts and codes ------------------------------------------------------------------- */
+
+.hd-chart {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2mm 0;
+  break-inside: avoid;
+}
+
+.hd-code {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* ID card ------------------------------------------------------------------------------------ */
+
+.hd-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 2mm;
+  break-inside: avoid;
+}
+
+.hd-card__photo {
+  width: 20mm;
+  height: 25mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  object-fit: cover;
+}
+
+.hd-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hd-card__name {
+  margin-bottom: 0.8mm;
+  font-family: var(--hd-font-display);
+  font-size: 1.3em;
+  font-weight: var(--hd-font-weight-semibold);
+}
+
+.hd-card__code {
+  width: 16mm;
+  height: 16mm;
+}
+
+/* Labels: each fills the printable area of its paper ------------------------------------------- */
+
+.hd-doc--label-35x70 {
+  --hd-label-width: 31mm;
+  --hd-label-height: 66mm;
+}
+
+.hd-doc--label-40x30 {
+  --hd-label-width: 36mm;
+  --hd-label-height: 26mm;
+}
+
+.hd-doc--label-50x30 {
+  --hd-label-width: 46mm;
+  --hd-label-height: 26mm;
+}
+
+.hd-doc--label-60x40 {
+  --hd-label-width: 56mm;
+  --hd-label-height: 36mm;
+}
+
+.hd-doc--label-100x50 {
+  --hd-label-width: 96mm;
+  --hd-label-height: 46mm;
+  font-size: 9pt;
+}
+
+/* Product or part label: title, text, code, meta line. */
+.hd-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+  width: var(--hd-label-width);
+  height: var(--hd-label-height);
+  overflow: hidden;
+}
+
+.hd-label__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--hd-font-display);
+  font-size: 1.3em;
+  font-weight: var(--hd-font-weight-semibold);
+  line-height: 1.1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.hd-label__text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hd-label__code {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 0;
+}
+
+.hd-label__code > img,
+.hd-label__code > svg {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hd-label__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1mm;
+  font-family: var(--hd-font-mono);
+  font-weight: var(--hd-font-weight-medium);
+}
+
+.hd-label__price {
+  font-family: var(--hd-font-display);
+  font-size: 1.5em;
+  font-weight: var(--hd-font-weight-bold);
+}
+
+/* Shared by the maintenance sticker and the key tag: the dark band, mono rows on write lines. */
+.hd-tag__band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2mm;
+  background: var(--hd-doc-ink);
+  color: var(--hd-doc-paper);
+}
+
+.hd-tag__name {
+  overflow: hidden;
+  font-family: var(--hd-font-display);
+  font-weight: var(--hd-font-weight-semibold);
+  line-height: 1.1;
+}
+
+.hd-tag__kind,
+.hd-tag__label {
+  font-family: var(--hd-font-mono);
+  font-weight: var(--hd-font-weight-medium);
+}
+
+.hd-tag__value {
+  border-bottom: 0.2mm solid var(--hd-doc-ink);
+  font-family: var(--hd-font-mono);
+  font-weight: var(--hd-font-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Maintenance sticker (60 × 40): band, three rows, contact line. */
+.hd-maint {
+  display: flex;
+  flex-direction: column;
+  width: var(--hd-label-width);
+  height: var(--hd-label-height);
+  overflow: hidden;
+}
+
+.hd-maint .hd-tag__band {
+  flex: none;
+  height: 9mm;
+  padding: 0 2mm;
+}
+
+.hd-maint .hd-tag__name {
+  font-size: 7.5pt;
+}
+
+.hd-maint .hd-tag__kind {
+  font-size: 5.6pt;
+  letter-spacing: 0.12em;
+}
+
+.hd-maint__rows {
+  display: grid;
+  grid-template-columns: 27mm 1fr;
+  align-items: end;
+  row-gap: 1.6mm;
+  margin: 2.4mm 2mm 0;
+}
+
+.hd-maint .hd-tag__label {
+  font-size: 4.4pt;
+  letter-spacing: 0.08em;
+}
+
+.hd-maint .hd-tag__value {
+  margin: 0;
+  font-size: 6.5pt;
+}
+
+.hd-maint__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: auto 2mm 0;
+  padding: 1mm 0 0.6mm;
+  border-top: 0.2mm solid var(--hd-doc-ink);
+  font-family: var(--hd-font-mono);
+  font-size: 4.2pt;
+  font-weight: var(--hd-font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.hd-maint__phone {
+  font-size: 6.4pt;
+  letter-spacing: 0;
+}
+
+/* Key tag (35 × 70): hole area, centred band, three write lines. */
+.hd-keytag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--hd-label-width);
+  height: var(--hd-label-height);
+}
+
+.hd-keytag .hd-tag__band {
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5mm;
+  height: 20mm;
+  margin-top: 9mm;
+  padding: 0 1.5mm;
+  text-align: center;
+}
+
+.hd-keytag .hd-tag__name {
+  font-size: 8pt;
+}
+
+.hd-keytag .hd-tag__kind {
+  font-size: 5.2pt;
+  letter-spacing: 0.14em;
+}
+
+.hd-keytag__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2.6mm;
+  margin: 3.4mm 2.5mm 0;
+}
+
+.hd-keytag .hd-tag__label {
+  display: block;
+  font-size: 4.6pt;
+  letter-spacing: 0.1em;
+}
+
+.hd-keytag .hd-tag__value {
+  display: block;
+  min-height: 5.6mm;
+  padding-top: 1.2mm;
+  font-size: 8pt;
+}
+
+/* Print guide: the die line (3 mm chamfers, 5 mm hole) over the whole tag, page margins included. */
+.hd-keytag--guide::after {
+  content: "";
+  position: absolute;
+  inset: -2mm;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 35 70'%3E%3Cpath d='M3 0H32L35 3V67L32 70H3L0 67V3Z' fill='none' stroke='black' stroke-width='0.25' stroke-dasharray='1 0.6'/%3E%3Ccircle cx='17.5' cy='5' r='2.5' fill='none' stroke='black' stroke-width='0.25'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  pointer-events: none;
+}

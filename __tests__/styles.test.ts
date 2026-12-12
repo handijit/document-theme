@@ -1,0 +1,136 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+import { describe, expect, test } from "vitest";
+
+import { DOC_CLASSES } from "../lib/constants/doc-classes";
+import { KEY_TAG_CUT, PAPERS } from "../lib/constants/papers";
+
+// The stylesheet is the package's other half: these tests hold it to the class contract and to
+// ui's tokens, the single source of every colour, face and spacing.
+const CSS = readFileSync(
+  new URL("../lib/styles.css", import.meta.url),
+  "utf8"
+).replace(/\/\*[\s\S]*?\*\//g, "");
+
+const TOKENS = readFileSync(
+  createRequire(import.meta.url).resolve("@handijitcom/ui/tokens.css"),
+  "utf8"
+);
+// The first :root block holds the scales, faces, weights, spacing and radii: values no theme,
+// surface or print rule redefines. Semantic colours (which flip in dark mode) live elsewhere.
+const INVARIANT_TOKENS = new Set(
+  [
+    ...(/:root\s*\{([^}]*)\}/.exec(TOKENS)?.[1] ?? "").matchAll(
+      /(--hd-[\w-]+)\s*:/g
+    ),
+  ].map((match) => match[1])
+);
+
+const OWN_PROPERTIES = new Set(
+  [...CSS.matchAll(/(--hd-(?:doc|label)-[\w-]+)\s*:/g)].map((match) => match[1])
+);
+
+const PAPER_CLASSES = new Set(
+  Object.values(PAPERS).flatMap(({ className }) => className.split(" "))
+);
+const CONTRACT = new Set<string>([
+  ...Object.values(DOC_CLASSES),
+  ...PAPER_CLASSES,
+]);
+
+const selectorClasses = new Set(
+  [...CSS.matchAll(/\.([a-z][\w-]*)(?=[^{}]*\{)/g)].map((match) => match[1])
+);
+
+describe("styles.css", () => {
+  test("should read ui's tokens", () => {
+    expect(INVARIANT_TOKENS.has("--hd-cobalt-600")).toBe(true);
+    expect(INVARIANT_TOKENS.has("--hd-font-body")).toBe(true);
+    expect(INVARIANT_TOKENS.has("--hd-text")).toBe(false);
+  });
+
+  test("should style every class of DOC_CLASSES", () => {
+    for (const name of Object.values(DOC_CLASSES)) {
+      expect(selectorClasses).toContain(name);
+    }
+  });
+
+  test("should style no class outside the contract", () => {
+    for (const name of selectorClasses) expect(CONTRACT).toContain(name);
+  });
+
+  test("should take every value from ui's theme-independent tokens", () => {
+    const used = [...CSS.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]);
+    expect(used.length).toBeGreaterThan(50);
+    for (const name of used) {
+      expect(
+        OWN_PROPERTIES.has(name) || INVARIANT_TOKENS.has(name),
+        `${name} is neither the sheet's own nor a theme-independent ui token`
+      ).toBe(true);
+    }
+  });
+
+  test("should write no colour of its own", () => {
+    expect(CSS).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(CSS).not.toMatch(/\b(?:rgb|rgba|hsl|hsla|oklch|color-mix)\(/i);
+  });
+
+  test("should paint only the paper, the dark bars, the accent head row and the guides", () => {
+    const backgrounds = [
+      ...CSS.matchAll(/background(?:-color|-image)?:\s*([^;]+);/g),
+    ].map((match) => (match[1] ?? "").split("(")[0]?.trim());
+    expect([...new Set(backgrounds)].sort()).toEqual(
+      ["none", "repeating-linear-gradient", "url", "var"].sort()
+    );
+    const variables = new Set(
+      [...CSS.matchAll(/background(?:-color)?:\s*var\((--[\w-]+)\)/g)].map(
+        (match) => match[1]
+      )
+    );
+    expect([...variables].sort()).toEqual(
+      ["--hd-doc-accent", "--hd-doc-ink", "--hd-doc-paper"].sort()
+    );
+  });
+
+  test("should size each label to its paper's printable area", () => {
+    for (const spec of Object.values(PAPERS)) {
+      if (spec.kind !== "label") continue;
+      const { top, right, bottom, left } = spec.marginsMm;
+      const modifier = spec.className.split(" ").at(-1);
+      const block = new RegExp(`\\.${modifier}\\s*\\{([^}]*)\\}`).exec(
+        CSS
+      )?.[1];
+      expect(block).toContain(
+        `--hd-label-width: ${spec.widthMm - left - right}mm;`
+      );
+      expect(block).toContain(
+        `--hd-label-height: ${spec.heightMm - top - bottom}mm;`
+      );
+    }
+  });
+
+  test("should keep receipts and labels black only", () => {
+    const mono =
+      /\.hd-doc--mono,\s*\.hd-doc--receipt,\s*\.hd-doc--label\s*\{([^}]*)\}/.exec(
+        CSS
+      )?.[1];
+    for (const role of ["accent", "muted"]) {
+      expect(mono).toContain(`--hd-doc-${role}: black;`);
+    }
+    expect(CSS).toMatch(/--hd-doc-ink: black;/);
+  });
+
+  test("should draw the key tag's die line from KEY_TAG_CUT", () => {
+    const { widthMm, heightMm, chamferMm: c, hole } = KEY_TAG_CUT;
+    const guide = /\.hd-keytag--guide::after\s*\{([^}]*)\}/.exec(CSS)?.[1];
+    expect(guide).toContain(`viewBox='0 0 ${widthMm} ${heightMm}'`);
+    expect(guide).toContain(
+      `d='M${c} 0H${widthMm - c}L${widthMm} ${c}V${heightMm - c}L${widthMm - c} ${heightMm}H${c}L0 ${heightMm - c}V${c}Z'`
+    );
+    expect(guide).toContain(
+      `cx='${hole.centerXMm}' cy='${hole.centerYMm}' r='${hole.radiusMm}'`
+    );
+    expect(guide).toContain("inset: -2mm;");
+  });
+});
