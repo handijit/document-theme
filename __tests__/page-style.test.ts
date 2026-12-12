@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import pageStyle from "../lib/modules/page-style";
 import type { PaperName } from "../lib/constants/papers";
+import type { PageSizeMm } from "../lib/types";
 
 describe("pageStyle", () => {
   test("should write a sheet's size and margins", () => {
@@ -104,5 +105,70 @@ describe("pageStyle", () => {
     expect(() => pageStyle("label-40x30", { pageNumbers: true })).toThrow(
       RangeError
     );
+  });
+
+  test("should lay a named paper out edge to edge", () => {
+    expect(pageStyle("label-50x30", { edgeToEdge: true })).toBe(
+      "@page{size:50mm 30mm;margin:0;}"
+    );
+    expect(pageStyle("A4", { edgeToEdge: true })).toBe(
+      "@page{size:210mm 297mm;margin:0;}"
+    );
+    expect(pageStyle("receipt-80", { edgeToEdge: true, lengthMm: 120 })).toBe(
+      "@page{size:80mm 120mm;margin:0;}"
+    );
+    expect(
+      pageStyle("label-50x30", { edgeToEdge: "yes" as unknown as boolean })
+    ).toBe("@page{size:50mm 30mm;margin:2mm 2mm 2mm 2mm;}");
+  });
+
+  test("should take any size, edge to edge", () => {
+    expect(pageStyle({ widthMm: 175.5, heightMm: 80 })).toBe(
+      "@page{size:175.5mm 80mm;margin:0;}"
+    );
+    expect(pageStyle({ widthMm: 5000, heightMm: 0.1 })).toBe(
+      "@page{size:5000mm 0.1mm;margin:0;}"
+    );
+  });
+
+  test.each([
+    { widthMm: 0, heightMm: 30 },
+    { widthMm: 50, heightMm: -1 },
+    { widthMm: Number.NaN, heightMm: 30 },
+    { widthMm: 50, heightMm: 5000.01 },
+    { widthMm: "50", heightMm: 30 },
+    { widthMm: 50 },
+    [],
+  ])("should reject the custom size %j", (size) => {
+    expect(() => pageStyle(size as unknown as PageSizeMm)).toThrow(
+      /^pageStyle: a custom size needs widthMm and heightMm/
+    );
+  });
+
+  test("should refuse roll and sheet options on a custom size", () => {
+    const size = { widthMm: 62, heightMm: 29 };
+    expect(() => pageStyle(size, { lengthMm: 100 })).toThrow(
+      "lengthMm is the length of a receipt roll; 62mm × 29mm has its own"
+    );
+    expect(() => pageStyle(size, { pageNumbers: true })).toThrow(
+      "only a sheet has numbered pages; 62mm × 29mm is a custom size"
+    );
+    expect(() => pageStyle(size, { runningHead: "A" })).toThrow(
+      "only a sheet has continuation pages; 62mm × 29mm is a custom size"
+    );
+    expect(() => pageStyle(null as unknown as PageSizeMm)).toThrow(
+      'unknown paper "null"'
+    );
+  });
+
+  test("should leave no margin box on an edge-to-edge sheet", () => {
+    expect(() =>
+      pageStyle("A4", { edgeToEdge: true, pageNumbers: true })
+    ).toThrow(
+      "pageStyle: an edge-to-edge page has no margin for page numbers or a running head"
+    );
+    expect(() =>
+      pageStyle("A4", { edgeToEdge: true, runningHead: "A" })
+    ).toThrow(RangeError);
   });
 });

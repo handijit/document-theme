@@ -23,7 +23,7 @@ with every brand mark removed. A document shows **only the user's company** (its
   sizes, with margins, the `@page` rule of each and the key tag's die line.
 - **Escaped helpers.** The letterhead and footer as HTML from company data, every value escaped,
   the logo only as an inline `data:image` URL.
-- Zero runtime dependencies, one peer (`@handijitcom/ui`, for the tokens). 68 tests, 100 %
+- Zero runtime dependencies, one peer (`@handijitcom/ui`, for the tokens). 79 tests, 100 %
   coverage.
 
 ## Table of contents
@@ -106,16 +106,24 @@ resolved to the package's files).
 
 ### `pageStyle(paper, options?)`
 
-Returns the paper's `@page` rules (size and margins) for the document's own `<style>`.
+Returns the paper's `@page` rules (size and margins) for the document's own `<style>`. `paper` is
+a name from `PAPERS` or any size as `{ widthMm, heightMm }` (up to 5000 mm a side); a custom size
+always prints edge to edge.
 
-| Option        | Type      | Default |                                                                                                                                           |
-| ------------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `lengthMm`    | `number`  | 297     | A roll's length (the content's height); rolls only, up to 5000.                                                                           |
-| `pageNumbers` | `boolean` | `false` | "Sayfa n / m" at the bottom right; sheets only.                                                                                           |
-| `runningHead` | `string`  | none    | The continuation pages' head: a mono line at the top right of every page after the first (the first carries the letterhead); sheets only. |
+| Option        | Type      | Default |                                                                                                                                                  |
+| ------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lengthMm`    | `number`  | 297     | A roll's length (the content's height); rolls only, up to 5000.                                                                                  |
+| `pageNumbers` | `boolean` | `false` | "Sayfa n / m" at the bottom right; sheets only.                                                                                                  |
+| `runningHead` | `string`  | none    | The continuation pages' head: a mono line at the top right of every page after the first (the first carries the letterhead); sheets only.        |
+| `edgeToEdge`  | `boolean` | `false` | The page is the paper itself with `margin:0`, for a layout placed in millimetres from the paper's edge (label templates, cheque and bond forms). |
 
-Throws a `RangeError` for an unknown paper, a length on a non-roll or out of range, and page
-numbers or a running head on anything but a sheet; a `TypeError` for a running head that is not
+```ts
+pageStyle("label-50x30", { edgeToEdge: true }); // "@page{size:50mm 30mm;margin:0;}"
+pageStyle({ widthMm: 175, heightMm: 80 }); // a cheque: "@page{size:175mm 80mm;margin:0;}"
+```
+
+Throws a `RangeError` for an unknown paper, a custom size out of range, a length on a non-roll or
+out of range, and page numbers or a running head on anything but a sheet with margins; a `TypeError` for a running head that is not
 text.
 
 ### `renderLetterhead(company, options?)`
@@ -180,7 +188,7 @@ From `npm run size`:
 
 | File               | Raw      | Gzip    |
 | ------------------ | -------- | ------- |
-| `build/index.mjs`  | 17.05 kB | 5.97 kB |
+| `build/index.mjs`  | 18.43 kB | 6.38 kB |
 | `build/styles.css` | 18.85 kB | 4.29 kB |
 
 ## Contributing

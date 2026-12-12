@@ -1,5 +1,6 @@
 import { PAPERS } from "../constants/papers";
-import type { PaperName } from "../constants/papers";
+import type { PaperName, PaperSpec } from "../constants/papers";
+import type { PageSizeMm } from "../types";
 
 /** Options of `pageStyle`. */
 type PageStyleOptions = {
@@ -12,10 +13,19 @@ type PageStyleOptions = {
    * (the first carries the letterhead), e.g. the company's name and phone; sheets only.
    */
   runningHead?: string;
+  /**
+   * The page is the paper itself, with no margin: for a layout placed in millimetres from the
+   * paper's edge (a label template, a cheque or bond form). A custom size always is. Default
+   * false.
+   */
+  edgeToEdge?: boolean;
 };
 
 // Longer than any roll a program prints: a bigger number is a unit mistake.
 const MAX_ROLL_MM = 5000;
+
+const isLength = (value: unknown): value is number =>
+  typeof value === "number" && value > 0 && value <= MAX_ROLL_MM;
 
 // Millimetres as CSS wants them: at most two decimals, no trailing zeros.
 const mm = (value: number): string => `${Number(value.toFixed(2))}mm`;
@@ -33,32 +43,55 @@ const cssString = (text: string): string =>
 const runningHeadRules = (text: string): string =>
   `@page{@top-right{content:${cssString(text)};${MARGIN_BOX_FONT};vertical-align:bottom;padding-bottom:3mm}}@page:first{@top-right{content:none}}`;
 
+const NO_MARGINS = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
+
+// A size the theme does not name (a cheque, a bond form, a printer's own label) as a spec with
+// no margins and a kind of its own, so the sheet and roll options refuse it by name.
+const customSpec = (
+  paper: object
+): Omit<PaperSpec, "kind" | "className"> & { kind: "custom size" } => {
+  const { widthMm, heightMm } = paper as Partial<PageSizeMm>;
+  if (!isLength(widthMm) || !isLength(heightMm)) {
+    throw new RangeError(
+      `pageStyle: a custom size needs widthMm and heightMm in millimetres up to ${MAX_ROLL_MM}, received ${String(widthMm)} × ${String(heightMm)}`
+    );
+  }
+  return { widthMm, heightMm, marginsMm: NO_MARGINS, kind: "custom size" };
+};
+
 /**
  * The `@page` rule of a paper: its size and margins, and on a sheet the page number and the
- * continuation pages' head when asked.
+ * continuation pages' head when asked. `paper` is a paper the theme names or, for a layout
+ * placed in millimetres, any size (`{ widthMm, heightMm }`), which prints edge to edge.
  * A document puts it in its own `<style>`: the stylesheet cannot, since one page size holds per
  * document.
  */
 const pageStyle = (
-  paper: PaperName,
-  { lengthMm, pageNumbers = false, runningHead }: PageStyleOptions = {}
+  paper: PaperName | PageSizeMm,
+  {
+    lengthMm,
+    pageNumbers = false,
+    runningHead,
+    edgeToEdge = false,
+  }: PageStyleOptions = {}
 ): string => {
-  if (typeof paper !== "string" || !Object.hasOwn(PAPERS, paper)) {
+  const named = typeof paper === "string" && Object.hasOwn(PAPERS, paper);
+  if (!named && (typeof paper !== "object" || paper === null)) {
     throw new RangeError(
       `pageStyle: unknown paper "${String(paper)}"; use one of ${Object.keys(PAPERS).join(", ")}`
     );
   }
-  const spec = PAPERS[paper];
+  const spec = named ? PAPERS[paper as PaperName] : customSpec(paper as object);
+  const name = named
+    ? String(paper)
+    : `${mm(spec.widthMm)} × ${mm(spec.heightMm)}`;
   if (lengthMm !== undefined) {
     if (spec.kind !== "roll") {
       throw new RangeError(
-        `pageStyle: lengthMm is the length of a receipt roll; ${paper} has its own`
+        `pageStyle: lengthMm is the length of a receipt roll; ${name} has its own`
       );
     }
-    if (
-      typeof lengthMm !== "number" ||
-      !(lengthMm > 0 && lengthMm <= MAX_ROLL_MM)
-    ) {
+    if (!isLength(lengthMm)) {
       throw new RangeError(
         `pageStyle: lengthMm must be a length in millimetres up to ${MAX_ROLL_MM}, received ${String(lengthMm)}`
       );
@@ -67,7 +100,7 @@ const pageStyle = (
   const hasPageNumbers = pageNumbers === true;
   if (hasPageNumbers && spec.kind !== "sheet") {
     throw new RangeError(
-      `pageStyle: only a sheet has numbered pages; ${paper} is a ${spec.kind}`
+      `pageStyle: only a sheet has numbered pages; ${name} is a ${spec.kind}`
     );
   }
   if (runningHead !== undefined) {
@@ -78,13 +111,20 @@ const pageStyle = (
     }
     if (spec.kind !== "sheet") {
       throw new RangeError(
-        `pageStyle: only a sheet has continuation pages; ${paper} is a ${spec.kind}`
+        `pageStyle: only a sheet has continuation pages; ${name} is a ${spec.kind}`
       );
     }
   }
-  const { top, right, bottom, left } = spec.marginsMm;
+  const bare = edgeToEdge === true || !named;
+  // The page number and the running head print in the margin an edge-to-edge page does not have.
+  if (bare && (hasPageNumbers || runningHead !== undefined)) {
+    throw new RangeError(
+      "pageStyle: an edge-to-edge page has no margin for page numbers or a running head"
+    );
+  }
   const size = `${mm(spec.widthMm)} ${mm(lengthMm ?? spec.heightMm)}`;
-  const margin = [top, right, bottom, left].map(mm).join(" ");
+  const { top, right, bottom, left } = spec.marginsMm;
+  const margin = bare ? "0" : [top, right, bottom, left].map(mm).join(" ");
   const head = runningHead === undefined ? "" : runningHeadRules(runningHead);
   return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}`;
 };

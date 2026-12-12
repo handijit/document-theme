@@ -7,6 +7,15 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- `pageStyle`'s `edgeToEdge` option: the paper's exact size with `margin:0`, for layouts placed
+  in millimetres from the paper's edge (labels, cheque and bond forms).
+- `pageStyle` takes any `{ widthMm, heightMm }` size as well as a paper name; a custom size prints
+  edge to edge. Existing calls give the same rules as in 1.0.0.
+
 ## [1.0.0] - 2026-12-12
 
 First release: the corporate theme every printed document of Han Dijit desktop programs is drawn
@@ -29,5 +38,6 @@ with. `doc-template`, `print` and `report` read it and define no look of their o
 - `renderLetterhead` and `renderFooter`: the user's company identity as escaped HTML.
 - `DOC_CLASSES`: the stylesheet's class names.
 
-[Unreleased]: https://github.com/handijit/document-theme/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/handijit/document-theme/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/handijit/document-theme/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/handijit/document-theme/releases/tag/v1.0.0
