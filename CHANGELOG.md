@@ -7,6 +7,15 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### Added
+
+- `pageStyle`'s `margins` option: a named paper's margins in millimetres, all at once or side by
+  side, for paper that comes printed (a letterhead's header). A margin that is not a length, that
+  leaves no room on the page, or that meets an edge-to-edge page is refused. Existing calls give
+  the same rules as in 1.1.0.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added

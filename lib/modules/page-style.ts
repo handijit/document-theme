@@ -1,6 +1,6 @@
 import { PAPERS } from "../constants/papers";
 import type { PaperName, PaperSpec } from "../constants/papers";
-import type { PageSizeMm } from "../types";
+import type { MarginsMm, PageSizeMm } from "../types";
 
 /** Options of `pageStyle`. */
 type PageStyleOptions = {
@@ -19,6 +19,12 @@ type PageStyleOptions = {
    * false.
    */
   edgeToEdge?: boolean;
+  /**
+   * The margins in millimetres instead of the paper's: one number for all four sides, or some
+   * sides (the rest stay the paper's). For paper that comes printed, such as a letterhead's
+   * header. Named papers only, not edge to edge.
+   */
+  margins?: number | Partial<MarginsMm>;
 };
 
 // Longer than any roll a program prints: a bigger number is a unit mistake.
@@ -42,6 +48,42 @@ const cssString = (text: string): string =>
 
 const runningHeadRules = (text: string): string =>
   `@page{@top-right{content:${cssString(text)};${MARGIN_BOX_FONT};vertical-align:bottom;padding-bottom:3mm}}@page:first{@top-right{content:none}}`;
+
+const SIDES = ["top", "right", "bottom", "left"] as const;
+
+const isMargin = (value: unknown): value is number =>
+  typeof value === "number" &&
+  Number.isFinite(value) &&
+  value >= 0 &&
+  value <= MAX_ROLL_MM;
+
+/** The paper's margins with the given ones over them, checked. */
+const marginsOf = (
+  given: number | Partial<MarginsMm>,
+  paper: MarginsMm
+): MarginsMm => {
+  const sides: Partial<MarginsMm> =
+    typeof given === "number"
+      ? { top: given, right: given, bottom: given, left: given }
+      : given;
+  if (typeof sides !== "object" || sides === null) {
+    throw new TypeError(
+      "pageStyle: margins must be a number or { top, right, bottom, left }"
+    );
+  }
+  const margins = { ...paper };
+  for (const side of SIDES) {
+    const value = sides[side];
+    if (value === undefined) continue;
+    if (!isMargin(value)) {
+      throw new RangeError(
+        `pageStyle: the ${side} margin must be a length in millimetres, received ${String(value)}`
+      );
+    }
+    margins[side] = value;
+  }
+  return margins;
+};
 
 const NO_MARGINS = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 
@@ -73,6 +115,7 @@ const pageStyle = (
     pageNumbers = false,
     runningHead,
     edgeToEdge = false,
+    margins,
   }: PageStyleOptions = {}
 ): string => {
   const named = typeof paper === "string" && Object.hasOwn(PAPERS, paper);
@@ -122,8 +165,18 @@ const pageStyle = (
       "pageStyle: an edge-to-edge page has no margin for page numbers or a running head"
     );
   }
-  const size = `${mm(spec.widthMm)} ${mm(lengthMm ?? spec.heightMm)}`;
-  const { top, right, bottom, left } = spec.marginsMm;
+  const height = lengthMm ?? spec.heightMm;
+  if (margins !== undefined && bare) {
+    throw new RangeError(
+      "pageStyle: an edge-to-edge page has no margins to set"
+    );
+  }
+  const { top, right, bottom, left } =
+    margins === undefined ? spec.marginsMm : marginsOf(margins, spec.marginsMm);
+  if (left + right >= spec.widthMm || top + bottom >= height) {
+    throw new RangeError(`pageStyle: the margins leave no room on ${name}`);
+  }
+  const size = `${mm(spec.widthMm)} ${mm(height)}`;
   const margin = bare ? "0" : [top, right, bottom, left].map(mm).join(" ");
   const head = runningHead === undefined ? "" : runningHeadRules(runningHead);
   return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}`;

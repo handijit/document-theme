@@ -122,6 +122,50 @@ describe("pageStyle", () => {
     ).toBe("@page{size:50mm 30mm;margin:2mm 2mm 2mm 2mm;}");
   });
 
+  test("should set the margins of a named paper, all at once or side by side", () => {
+    expect(pageStyle("A4", { margins: 20 })).toBe(
+      "@page{size:210mm 297mm;margin:20mm 20mm 20mm 20mm;}"
+    );
+    expect(
+      pageStyle("A5", { margins: { top: 45, left: 0, right: 12.345 } })
+    ).toBe("@page{size:148mm 210mm;margin:45mm 12.35mm 8mm 0mm;}");
+    expect(
+      pageStyle("receipt-80", { lengthMm: 100, margins: { bottom: 10 } })
+    ).toBe("@page{size:80mm 100mm;margin:3mm 4mm 10mm 4mm;}");
+    expect(pageStyle("A4", { margins: {}, pageNumbers: true })).toBe(
+      pageStyle("A4", { pageNumbers: true })
+    );
+  });
+
+  test("should refuse margins that are no lengths, leave no room, or meet an edge-to-edge page", () => {
+    for (const margins of ["10", null])
+      expect(() =>
+        pageStyle("A4", { margins: margins as unknown as number })
+      ).toThrow(
+        new TypeError(
+          "pageStyle: margins must be a number or { top, right, bottom, left }"
+        )
+      );
+    expect(() => pageStyle("A4", { margins: -1 })).toThrow(
+      "pageStyle: the top margin must be a length in millimetres, received -1"
+    );
+    expect(() =>
+      pageStyle("A4", { margins: { left: Number.POSITIVE_INFINITY } })
+    ).toThrow("the left margin must be a length");
+    expect(() =>
+      pageStyle("A4", { margins: { left: 105, right: 105 } })
+    ).toThrow("pageStyle: the margins leave no room on A4");
+    expect(() =>
+      pageStyle("receipt-58", { lengthMm: 6, margins: { top: 3 } })
+    ).toThrow(RangeError);
+    expect(() => pageStyle("A4", { edgeToEdge: true, margins: 5 })).toThrow(
+      "pageStyle: an edge-to-edge page has no margins to set"
+    );
+    expect(() =>
+      pageStyle({ widthMm: 100, heightMm: 50 }, { margins: 5 })
+    ).toThrow(RangeError);
+  });
+
   test("should take any size, edge to edge", () => {
     expect(pageStyle({ widthMm: 175.5, heightMm: 80 })).toBe(
       "@page{size:175.5mm 80mm;margin:0;}"
