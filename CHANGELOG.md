@@ -7,6 +7,13 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+### Changed
+
+- Accepts the new majors; tests and the smoke test run against ui 4 and app-kit 2. Peers:
+  `@handijitcom/ui` `^3.20.0 || ^4.0.0`.
+
 ## [1.3.0] - 2026-12-14
 
 ### Added
