@@ -172,6 +172,7 @@ The stylesheet's class names, as literal types: the contract a template writes a
 | `hd-note`, `hd-muted`, `hd-mono`, `hd-center`, `hd-text`, `hd-rule`                                             | small print, secondary text, codes, centring, kept line breaks, a dashed divider |
 | `hd-keep`, `hd-page-break`                                                                                      | page flow                                                                        |
 | `hd-chart`, `hd-code`, `hd-card…`                                                                               | chart and barcode/QR images, ID card layout                                      |
+| `hd-photos`, `hd-photo`, `hd-photo__image`, `hd-photo__caption`                                                 | a record's photos two a row, each whole (never cropped), captioned               |
 | `hd-label`, `hd-label__title/__text/__code/__meta/__price`                                                      | a product or part label                                                          |
 | `hd-maint`, `hd-maint__rows/__foot/__phone`                                                                     | the 60 × 40 mm maintenance sticker                                               |
 | `hd-keytag`, `hd-keytag__rows`, `hd-keytag--guide`                                                              | the 35 × 70 mm key tag; `--guide` draws its die line                             |

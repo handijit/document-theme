@@ -7,6 +7,16 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
+### Added
+
+- Photos of a record (`hd-photos`, `hd-photo`, `hd-photo__image`, `hd-photo__caption`; in
+  `DOC_CLASSES` as `photos`, `photo`, `photoImage`, `photoCaption`): two a row (one on a receipt
+  roll), each photo whole in its own ratio and captioned. A landscape shot printed in the ID card's
+  portrait `hd-card__photo` box was cropped; a service program's intake, approval and comparison
+  printouts use these instead.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added
@@ -47,6 +57,8 @@ with. `doc-template`, `print` and `report` read it and define no look of their o
 - `renderLetterhead` and `renderFooter`: the user's company identity as escaped HTML.
 - `DOC_CLASSES`: the stylesheet's class names.
 
-[Unreleased]: https://github.com/handijit/document-theme/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/handijit/document-theme/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/handijit/document-theme/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/handijit/document-theme/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/handijit/document-theme/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/handijit/document-theme/releases/tag/v1.0.0

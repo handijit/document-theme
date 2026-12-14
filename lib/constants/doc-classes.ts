@@ -99,6 +99,15 @@ const DOC_CLASSES = Object.freeze({
   /** An image drawn by a barcode or QR format. */
   code: "hd-code",
 
+  /**
+   * Photos of a record (a vehicle's angles, a repair's before and after): two a row, each whole
+   * in its own ratio (never cropped), with its caption under it.
+   */
+  photos: "hd-photos",
+  photo: "hd-photo",
+  photoImage: "hd-photo__image",
+  photoCaption: "hd-photo__caption",
+
   /** An ID card's layout: photo, lines and code side by side. */
   card: "hd-card",
   cardPhoto: "hd-card__photo",

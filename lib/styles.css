@@ -672,6 +672,40 @@
   image-rendering: pixelated;
 }
 
+/* Photos ------------------------------------------------------------------------------------- */
+
+/* A record's photos two a row, each whole: a landscape shot is never cut to a portrait box. */
+.hd-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3mm;
+  margin: 2mm 0;
+}
+
+.hd-photo {
+  margin: 0;
+  break-inside: avoid;
+}
+
+.hd-photo__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70mm;
+  border: var(--hd-doc-line) solid var(--hd-doc-ink);
+  object-fit: contain;
+}
+
+.hd-photo__caption {
+  margin-top: 1mm;
+  font-family: var(--hd-font-mono);
+  font-size: 0.85em;
+}
+
+.hd-doc--receipt .hd-photos {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* ID card ------------------------------------------------------------------------------------ */
 
 .hd-card {
