@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/document-theme",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "The one corporate look of every printed document of Han Dijit desktop programs: letterhead and footer from the user's company data, A4, A5, 80 mm roll and label layouts, tables, totals, signature and stamp areas, page numbers; a stylesheet on @handijitcom/ui's design tokens plus typed sizes and escaped HTML helpers.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",

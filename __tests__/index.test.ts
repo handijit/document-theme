@@ -18,7 +18,7 @@ describe("public entry point", () => {
   });
 
   test("should work through the barrel", () => {
-    expect(api.pageStyle("A5")).toBe(
+    expect(api.pageStyle("A5").split("@media screen")[0]).toBe(
       "@page{size:148mm 210mm;margin:10mm 10mm 8mm 10mm;}"
     );
     expect(api.renderLetterhead({ name: "Örnek" })).toContain(

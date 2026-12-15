@@ -129,6 +129,10 @@ out of range, page numbers or a running head on anything but a sheet with margin
 that are not lengths, leave no room or meet an edge-to-edge page; a `TypeError` for a running head
 that is not text or margins that are neither a number nor an object.
 
+On a screen (a program's preview) the same call draws the document as a sheet: its paper's
+width and height, its margins as padding, centred on a neutral backdrop with a light shadow
+(`@media screen`, 1.5). The printed page is the `@page` rule alone.
+
 ### `renderLetterhead(company, options?)`
 
 The first page's letterhead: logo, name and identity lines (legal name, address, tax office and

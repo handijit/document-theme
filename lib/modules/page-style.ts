@@ -51,6 +51,14 @@ const runningHeadRules = (text: string): string =>
 
 const SIDES = ["top", "right", "bottom", "left"] as const;
 
+/**
+ * The document on a screen (a program's preview, 1.5): the paper at its width with its margins,
+ * centred on a neutral backdrop with a light shadow, so it reads as paper in a light and a dark
+ * program. Only `@media screen`: the printed page is the `@page` rule alone.
+ */
+const screenRules = (width: string, height: string, padding: string): string =>
+  `@media screen{html{background:var(--hd-ink-200);padding:6mm 0}.hd-doc{width:${width};min-height:${height};padding:${padding};margin:0 auto;box-shadow:0 0.5mm 3mm color-mix(in srgb,var(--hd-ink-900) 22%,transparent)}}`;
+
 const isMargin = (value: unknown): value is number =>
   typeof value === "number" &&
   Number.isFinite(value) &&
@@ -106,7 +114,8 @@ const customSpec = (
  * continuation pages' head when asked. `paper` is a paper the theme names or, for a layout
  * placed in millimetres, any size (`{ widthMm, heightMm }`), which prints edge to edge.
  * A document puts it in its own `<style>`: the stylesheet cannot, since one page size holds per
- * document.
+ * document. On a screen (a preview) the same paper is drawn as a sheet: its width, its margins,
+ * centred with a shadow (`@media screen`, 1.5); print is the `@page` rule only.
  */
 const pageStyle = (
   paper: PaperName | PageSizeMm,
@@ -179,7 +188,7 @@ const pageStyle = (
   const size = `${mm(spec.widthMm)} ${mm(height)}`;
   const margin = bare ? "0" : [top, right, bottom, left].map(mm).join(" ");
   const head = runningHead === undefined ? "" : runningHeadRules(runningHead);
-  return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}`;
+  return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}${screenRules(mm(spec.widthMm), mm(height), margin)}`;
 };
 
 export type { PageStyleOptions };

@@ -7,6 +7,16 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-15
+
+### Added
+
+- **The paper on a screen**: `pageStyle` adds an `@media screen` sheet after its `@page` rule:
+  the document at its paper's width and height with its margins as padding, centred on a
+  neutral backdrop (`--hd-ink-200`) with a light shadow, so a program's preview reads as paper
+  in a light and a dark program. The margins follow the page's own (`margins`, a roll's length,
+  edge to edge). Print is unchanged: the `@page` rule alone.
+
 ## [1.4.0] - 2026-12-15
 
 ### Changed
