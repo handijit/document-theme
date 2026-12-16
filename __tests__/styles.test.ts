@@ -179,7 +179,9 @@ describe("the letterhead's logo box", () => {
           .includes(selector)
       );
     expect(at(".hd-doc img")).toBeGreaterThanOrEqual(0);
-    expect(at(".hd-doc .hd-letterhead__logo")).toBeGreaterThan(at(".hd-doc img"));
+    expect(at(".hd-doc .hd-letterhead__logo")).toBeGreaterThan(
+      at(".hd-doc img")
+    );
     expect(rulesOf(".hd-letterhead__logo")).toBe("");
   });
 
