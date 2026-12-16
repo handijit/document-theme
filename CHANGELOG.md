@@ -7,6 +7,18 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-16
+
+### Changed
+
+- **A company logo of any shape fits the letterhead** (the owner, 16 Dec 2026: Ayarlar › Firma
+  "Logo yükle", printouts only). The logo box keeps the ratio, never crops, never draws a raster
+  larger than its own pixels (only maximum sizes; an SVG scales) and keeps transparency, on every
+  paper: A4 45 × 12 mm, A5 30 × 10, a receipt 40 × 14 (grey), a card 30 × 9 (new) and a label
+  22 × 7 (new, grey). On a label the logo stands above the name and the title under them. Checked
+  in Chromium with wide, square, tall, tiny, huge, transparent and SVG logos on A4, A5, an 80 mm
+  receipt, a card and a 60 × 40 label: nothing leaves the sheet or overlaps.
+
 ## [1.5.0] - 2026-12-15
 
 ### Added

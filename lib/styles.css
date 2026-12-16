@@ -120,9 +120,16 @@
   margin-bottom: 4mm;
 }
 
+/*
+ * 1.6 (the owner, 16 Dec 2026): a logo of any shape fits a fixed box: its ratio kept, never cropped
+ * (contain), never larger than its own pixels (only max sizes; an SVG scales), its transparency
+ * kept (no background). The box sits level with the company block.
+ */
 .hd-letterhead__logo {
   display: block;
   flex: none;
+  width: auto;
+  height: auto;
   max-width: 45mm;
   max-height: 12mm;
   object-fit: contain;
@@ -201,6 +208,31 @@
   max-width: 40mm;
   max-height: 14mm;
   object-position: center;
+  filter: grayscale(1);
+}
+
+.hd-doc--card .hd-letterhead__logo {
+  max-width: 30mm;
+  max-height: 9mm;
+  object-position: center;
+}
+
+/* A label is narrow: the logo above the name, the document's title under them. */
+.hd-doc--label .hd-letterhead {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1mm;
+  margin-bottom: 1mm;
+}
+
+.hd-doc--label .hd-letterhead__document {
+  max-width: none;
+  text-align: left;
+}
+
+.hd-doc--label .hd-letterhead__logo {
+  max-width: 22mm;
+  max-height: 7mm;
   filter: grayscale(1);
 }
 

@@ -134,3 +134,47 @@ describe("styles.css", () => {
     expect(guide).toContain("inset: -2mm;");
   });
 });
+
+// 1.6 (the owner, 16 Dec 2026): a logo of any shape fits a fixed box on every paper.
+describe("the letterhead's logo box", () => {
+  const rulesOf = (selector: string): string =>
+    [...CSS.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter(([, head = ""]) =>
+        head
+          .split(",")
+          .map((part) => part.trim())
+          .includes(selector)
+      )
+      .map(([, , body = ""]) => body)
+      .join(";");
+
+  test("keeps the ratio, never crops, never upscales, keeps transparency", () => {
+    const base = rulesOf(".hd-letterhead__logo");
+    expect(base).toMatch(/object-fit:\s*contain/);
+    expect(base).toMatch(/width:\s*auto/);
+    expect(base).toMatch(/height:\s*auto/);
+    expect(base).not.toMatch(/(?:^|;)\s*(?:min-width|min-height|background)/);
+    expect(base).not.toMatch(/object-fit:\s*(?:cover|fill)/);
+  });
+
+  test.each([
+    [".hd-letterhead__logo", "45mm", "12mm"],
+    [".hd-doc--a5 .hd-letterhead__logo", "30mm", "10mm"],
+    [".hd-doc--receipt .hd-letterhead__logo", "40mm", "14mm"],
+    [".hd-doc--card .hd-letterhead__logo", "30mm", "9mm"],
+    [".hd-doc--label .hd-letterhead__logo", "22mm", "7mm"],
+  ])("%s is at most %s × %s", (selector, width, height) => {
+    const rules = rulesOf(selector);
+    expect(rules).toMatch(new RegExp(`max-width:\\s*${width}`));
+    expect(rules).toMatch(new RegExp(`max-height:\\s*${height}`));
+  });
+
+  test("on a label the logo stands above the name, the title under them", () => {
+    expect(rulesOf(".hd-doc--label .hd-letterhead")).toMatch(
+      /flex-direction:\s*column/
+    );
+    expect(rulesOf(".hd-doc--label .hd-letterhead__document")).toMatch(
+      /text-align:\s*left/
+    );
+  });
+});
