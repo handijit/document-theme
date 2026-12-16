@@ -125,7 +125,8 @@
  * (contain), never larger than its own pixels (only max sizes; an SVG scales), its transparency
  * kept (no background). The box sits level with the company block.
  */
-.hd-letterhead__logo {
+/* 1.6.1: as specific as `.hd-doc img` and later, so the box's maximum wins on every paper. */
+.hd-doc .hd-letterhead__logo {
   display: block;
   flex: none;
   width: auto;

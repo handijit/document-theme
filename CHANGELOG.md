@@ -7,6 +7,15 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-16
+
+### Fixed
+
+- **A wide logo printed 120 mm wide on A4.** `.hd-doc img { max-width: 100% }` was more specific
+  than the logo box's `.hd-letterhead__logo`, so on A4 a 10 : 1 logo took the sheet's width. The
+  box is `.hd-doc .hd-letterhead__logo`, after the image rule; a guard test holds the order, and
+  the Chromium check now measures every logo against its box (A4 45 × 12 mm and the others).
+
 ## [1.6.0] - 2026-12-16
 
 ### Changed

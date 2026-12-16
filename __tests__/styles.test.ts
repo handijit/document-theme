@@ -149,7 +149,7 @@ describe("the letterhead's logo box", () => {
       .join(";");
 
   test("keeps the ratio, never crops, never upscales, keeps transparency", () => {
-    const base = rulesOf(".hd-letterhead__logo");
+    const base = rulesOf(".hd-doc .hd-letterhead__logo");
     expect(base).toMatch(/object-fit:\s*contain/);
     expect(base).toMatch(/width:\s*auto/);
     expect(base).toMatch(/height:\s*auto/);
@@ -158,7 +158,7 @@ describe("the letterhead's logo box", () => {
   });
 
   test.each([
-    [".hd-letterhead__logo", "45mm", "12mm"],
+    [".hd-doc .hd-letterhead__logo", "45mm", "12mm"],
     [".hd-doc--a5 .hd-letterhead__logo", "30mm", "10mm"],
     [".hd-doc--receipt .hd-letterhead__logo", "40mm", "14mm"],
     [".hd-doc--card .hd-letterhead__logo", "30mm", "9mm"],
@@ -167,6 +167,20 @@ describe("the letterhead's logo box", () => {
     const rules = rulesOf(selector);
     expect(rules).toMatch(new RegExp(`max-width:\\s*${width}`));
     expect(rules).toMatch(new RegExp(`max-height:\\s*${height}`));
+  });
+
+  // 1.6.1, from oto-servis: `.hd-doc img { max-width: 100% }` beat the logo's 45 mm on A4.
+  test("the logo's box is at least as specific as the sheet's image rule, and comes after it", () => {
+    const at = (selector: string): number =>
+      [...CSS.matchAll(/([^{}]+)\{/g)].findIndex(([, head = ""]) =>
+        head
+          .split(",")
+          .map((part) => part.trim())
+          .includes(selector)
+      );
+    expect(at(".hd-doc img")).toBeGreaterThanOrEqual(0);
+    expect(at(".hd-doc .hd-letterhead__logo")).toBeGreaterThan(at(".hd-doc img"));
+    expect(rulesOf(".hd-letterhead__logo")).toBe("");
   });
 
   test("on a label the logo stands above the name, the title under them", () => {
