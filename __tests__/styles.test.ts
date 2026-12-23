@@ -110,6 +110,12 @@ describe("styles.css", () => {
     }
   });
 
+  test("should keep a section's heading whole, and with what follows it", () => {
+    const rule = /\.hd-section\s*\{([^}]*)\}/.exec(CSS)?.[1];
+    expect(rule).toContain("break-inside: avoid;");
+    expect(rule).toContain("break-after: avoid;");
+  });
+
   test("should stand field boxes two to a row on a roll", () => {
     expect(CSS).toMatch(
       /\.hd-doc--receipt \.hd-boxes\s*\{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/

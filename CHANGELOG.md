@@ -7,6 +7,12 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-24
+
+### Fixed
+
+- A section's heading band (`hd-section`) is never cut in two at the end of a page.
+
 ## [1.7.1] - 2026-12-24
 
 ### Fixed
