@@ -54,10 +54,20 @@ const SIDES = ["top", "right", "bottom", "left"] as const;
 /**
  * The document on a screen (a program's preview, 1.5): the paper at its width with its margins,
  * centred on a neutral backdrop with a light shadow, so it reads as paper in a light and a dark
- * program. Only `@media screen`: the printed page is the `@page` rule alone.
+ * program. Only `@media screen`: the printed page is the `@page` rule alone. A batch's records
+ * (`hd-sheet`) are drawn as the pages they print on: each at the page's height, the backdrop
+ * between them.
  */
-const screenRules = (width: string, height: string, padding: string): string =>
-  `@media screen{html{background:var(--hd-ink-200);padding:6mm 0}.hd-doc{width:${width};min-height:${height};padding:${padding};margin:0 auto;box-shadow:0 0.5mm 3mm color-mix(in srgb,var(--hd-ink-900) 22%,transparent)}}`;
+const screenRules = (
+  width: string,
+  height: string,
+  sides: readonly string[]
+): string => {
+  const [top, right, bottom, left] = sides as [string, string, string, string];
+  const padding = `${top} ${right} ${bottom} ${left}`;
+  const sheets = `.hd-sheet:has(+ .hd-sheet){min-height:calc(${height} - ${top} - ${bottom})}.hd-sheet + .hd-sheet{margin:${bottom} -${right} 0 -${left};padding:${top} ${right} 0 ${left};border-top:6mm solid var(--hd-ink-200)}`;
+  return `@media screen{html{background:var(--hd-ink-200);padding:6mm 0}.hd-doc{width:${width};min-height:${height};padding:${padding};margin:0 auto;box-shadow:0 0.5mm 3mm color-mix(in srgb,var(--hd-ink-900) 22%,transparent)}${sheets}}`;
+};
 
 const isMargin = (value: unknown): value is number =>
   typeof value === "number" &&
@@ -186,9 +196,10 @@ const pageStyle = (
     throw new RangeError(`pageStyle: the margins leave no room on ${name}`);
   }
   const size = `${mm(spec.widthMm)} ${mm(height)}`;
-  const margin = bare ? "0" : [top, right, bottom, left].map(mm).join(" ");
+  const sides = [top, right, bottom, left].map((side) => mm(bare ? 0 : side));
+  const margin = bare ? "0" : sides.join(" ");
   const head = runningHead === undefined ? "" : runningHeadRules(runningHead);
-  return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}${screenRules(mm(spec.widthMm), mm(height), margin)}`;
+  return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}${screenRules(mm(spec.widthMm), mm(height), sides)}`;
 };
 
 export type { PageStyleOptions };

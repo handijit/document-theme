@@ -226,7 +226,7 @@ describe("pageStyle", () => {
     expect(printed).toBe("@page{size:148mm 210mm;margin:10mm 10mm 8mm 10mm;}");
     expect(printed).not.toMatch(/box-shadow|background|width:/u);
     expect(`@media screen${String(screen)}`).toBe(
-      "@media screen{html{background:var(--hd-ink-200);padding:6mm 0}.hd-doc{width:148mm;min-height:210mm;padding:10mm 10mm 8mm 10mm;margin:0 auto;box-shadow:0 0.5mm 3mm color-mix(in srgb,var(--hd-ink-900) 22%,transparent)}}"
+      "@media screen{html{background:var(--hd-ink-200);padding:6mm 0}.hd-doc{width:148mm;min-height:210mm;padding:10mm 10mm 8mm 10mm;margin:0 auto;box-shadow:0 0.5mm 3mm color-mix(in srgb,var(--hd-ink-900) 22%,transparent)}.hd-sheet:has(+ .hd-sheet){min-height:calc(210mm - 10mm - 8mm)}.hd-sheet + .hd-sheet{margin:8mm -10mm 0 -10mm;padding:10mm 10mm 0 10mm;border-top:6mm solid var(--hd-ink-200)}}"
     );
     expect(rules).not.toContain("@media print");
     // The sheet follows the page: its own margins, a roll's length, an edge-to-edge page.
@@ -236,6 +236,8 @@ describe("pageStyle", () => {
     expect(pageStyle("receipt-80", { lengthMm: 120 })).toContain(
       "width:80mm;min-height:120mm"
     );
-    expect(pageStyle("A4", { edgeToEdge: true })).toContain("padding:0;");
+    expect(pageStyle("A4", { edgeToEdge: true })).toContain(
+      "padding:0mm 0mm 0mm 0mm;"
+    );
   });
 });

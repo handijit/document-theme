@@ -7,6 +7,14 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-23
+
+### Fixed
+
+- **A batch's records ran on as one page in the preview.** `hd-sheet` started a new page only in
+  print, so on a screen a record's signature box touched the next one's heading. The preview now
+  draws each at the page's height with the backdrop between them; print is unchanged.
+
 ## [1.6.1] - 2026-12-16
 
 ### Fixed
