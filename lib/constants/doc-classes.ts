@@ -28,6 +28,8 @@ const DOC_CLASSES = Object.freeze({
   footer: "hd-footer",
   footerStart: "hd-footer__start",
   footerEnd: "hd-footer__end",
+  /** The company's own note above the footer (`renderFooter`). */
+  footnote: "hd-footnote",
 
   /** A numbered section bar: "01 · MÜŞTERİ" in mono capitals on a dark bar. */
   section: "hd-section",
@@ -64,6 +66,8 @@ const DOC_CLASSES = Object.freeze({
   table: "hd-table",
   /** A right-aligned figure in tabular digits. */
   number: "num",
+  /** A VAT cell of a line table (its head and its rows): the company may leave the column out. */
+  vat: "hd-vat",
   /** Under the table: a note on the left, `totals` on the right. */
   summary: "hd-summary",
   /** The totals block; its last row is the grand total on the dark bar. */
@@ -107,6 +111,10 @@ const DOC_CLASSES = Object.freeze({
   photo: "hd-photo",
   photoImage: "hd-photo__image",
   photoCaption: "hd-photo__caption",
+  /** On the document or one of its pages: leaves out its signature boxes, VAT cells or photos. */
+  withoutSigns: "hd-without-signs",
+  withoutVat: "hd-without-vat",
+  withoutPhotos: "hd-without-photos",
 
   /** An ID card's layout: photo, lines and code side by side. */
   card: "hd-card",

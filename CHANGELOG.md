@@ -7,6 +7,15 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-24
+
+### Added
+
+- `renderFooter(company, { note })`: the company's own note above the footer's rule (`hd-footnote`).
+- `hd-vat`: a VAT cell of a line table, its head and its rows alike.
+- `hd-without-signs`, `hd-without-vat`, `hd-without-photos`: on the document or one of its pages, leave out
+  the signature boxes, the VAT cells or the photos (ORTAK §15).
+
 ## [1.6.2] - 2026-12-23
 
 ### Fixed

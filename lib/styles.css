@@ -247,6 +247,30 @@
   font-size: 12pt;
 }
 
+/* The company's own note, above the footer ------------------------------------------------------ */
+
+.hd-footnote {
+  margin: 3.5mm 0 0;
+  font-size: 7pt;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.hd-doc--receipt .hd-footnote {
+  margin-top: 2mm;
+  text-align: center;
+}
+
+/* What the company leaves out of its documents ------------------------------------------------- */
+
+.hd-without-signs .hd-signs,
+.hd-without-vat .hd-vat,
+.hd-without-photos .hd-photos {
+  display: none;
+}
+
 /* Footer: the accent rule and one mono line ---------------------------------------------------- */
 
 .hd-footer {

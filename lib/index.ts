@@ -5,6 +5,7 @@ import type { PaperKind, PaperName, PaperSpec } from "./constants/papers";
 import pageStyle from "./modules/page-style";
 import type { PageStyleOptions } from "./modules/page-style";
 import renderFooter from "./modules/render-footer";
+import type { FooterOptions } from "./modules/render-footer";
 import renderLetterhead from "./modules/render-letterhead";
 import type { LetterheadOptions } from "./modules/render-letterhead";
 import type { DocumentCompany, MarginsMm, PageSizeMm } from "./types";
@@ -20,6 +21,7 @@ export {
 };
 export type {
   DocumentCompany,
+  FooterOptions,
   LetterheadOptions,
   MarginsMm,
   PageSizeMm,

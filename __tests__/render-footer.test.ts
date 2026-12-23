@@ -37,6 +37,17 @@ describe("renderFooter", () => {
     );
   });
 
+  test("should print the company's own note above the rule, escaped, and nothing for a blank one", () => {
+    const plain = renderFooter({ name: "A" });
+    expect(
+      renderFooter({ name: "A" }, { note: " Bizi seçtiniz <3\nSağ olun " })
+    ).toBe(`<p class="hd-footnote">Bizi seçtiniz &lt;3\nSağ olun</p>${plain}`);
+    expect(renderFooter({ name: "A" }, { note: " \n" })).toBe(plain);
+    expect(() => renderFooter({ name: "A" }, { note: 3 as never })).toThrow(
+      "renderFooter: note must be a string, received number"
+    );
+  });
+
   test("should escape every value", () => {
     expect(renderFooter({ name: "A", email: '"a"<b>&' })).toContain(
       "&quot;a&quot;&lt;b&gt;&amp;"

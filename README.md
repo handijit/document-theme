@@ -142,10 +142,11 @@ trace; every value is escaped. Throws a `TypeError` for a company without a name
 not a string, a logo that is not a base64 `data:image/(png|jpeg|gif|webp|svg+xml)` URL, or a
 title or subtitle that is not a string.
 
-### `renderFooter(company)`
+### `renderFooter(company, options?)`
 
 The accent rule and one mono line: the company's name and the last line of its address
-(district / city) in Turkish capitals on the left, `TELEFON …` and `E-POSTA …` on the right.
+(district / city) in Turkish capitals on the left, `TELEFON …` and `E-POSTA …` on the right. `options.note` is the
+company's own note, printed above the rule with its line breaks kept; blank leaves no trace.
 
 ### `DocumentCompany`
 
@@ -159,28 +160,30 @@ The stylesheet's class names, as literal types: the contract a template writes a
 
 ## Stylesheet classes
 
-| Class                                                                                                           | Use                                                                              |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `hd-doc` + paper class                                                                                          | the root; `hd-doc--mono` makes a sheet black only                                |
-| `hd-page`, `hd-page__body`                                                                                      | a table whose `thead` and `tfoot` repeat on every page                           |
-| `hd-sheet`                                                                                                      | one record of a batch, each on a new page                                        |
-| `hd-letterhead…`, `hd-footer…`                                                                                  | written by `renderLetterhead` and `renderFooter`                                 |
-| `hd-section`                                                                                                    | a numbered section bar: "01 · MÜŞTERİ" on a dark bar                             |
-| `hd-boxes` (`--3`), `hd-field` (`--2`, `--3`, `--4`, `--accent`, `--key`), `hd-field__label`, `hd-field__value` | field boxes in four (or three) columns; `--key` is the document's own number     |
-| `hd-checks` (`--boxed`), `hd-check` (`--on`)                                                                    | data-driven checkbox rows; inside a field box they flow on one line              |
-| `hd-lines`                                                                                                      | ruled free text on 5 mm lines                                                    |
-| `hd-table`, `num`                                                                                               | line table with the accent head row, and right-aligned tabular figures           |
-| `hd-summary`, `hd-totals`                                                                                       | a note beside the totals block; its last row is the grand total on the dark bar  |
-| `hd-signs`, `hd-signs__stamp`, `hd-sign__title`, `hd-sign__caption`                                             | approval and handover boxes, one with room for a kaşe                            |
-| `hd-fields`                                                                                                     | a `<dl>` of label and value pairs (receipts)                                     |
-| `hd-note`, `hd-muted`, `hd-mono`, `hd-center`, `hd-text`, `hd-rule`                                             | small print, secondary text, codes, centring, kept line breaks, a dashed divider |
-| `hd-keep`, `hd-page-break`                                                                                      | page flow                                                                        |
-| `hd-chart`, `hd-code`, `hd-card…`                                                                               | chart and barcode/QR images, ID card layout                                      |
-| `hd-photos`, `hd-photo`, `hd-photo__image`, `hd-photo__caption`                                                 | a record's photos two a row, each whole (never cropped), captioned               |
-| `hd-label`, `hd-label__title/__text/__code/__meta/__price`                                                      | a product or part label                                                          |
-| `hd-maint`, `hd-maint__rows/__foot/__phone`                                                                     | the 60 × 40 mm maintenance sticker                                               |
-| `hd-keytag`, `hd-keytag__rows`, `hd-keytag--guide`                                                              | the 35 × 70 mm key tag; `--guide` draws its die line                             |
-| `hd-tag__band/__name/__kind/__label/__value`                                                                    | the dark band and write lines of both                                            |
+| Class                                                                                                           | Use                                                                                    |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `hd-doc` + paper class                                                                                          | the root; `hd-doc--mono` makes a sheet black only                                      |
+| `hd-page`, `hd-page__body`                                                                                      | a table whose `thead` and `tfoot` repeat on every page                                 |
+| `hd-sheet`                                                                                                      | one record of a batch, each on a new page                                              |
+| `hd-letterhead…`, `hd-footer…`                                                                                  | written by `renderLetterhead` and `renderFooter`; `hd-footnote` is the note            |
+| `hd-section`                                                                                                    | a numbered section bar: "01 · MÜŞTERİ" on a dark bar                                   |
+| `hd-boxes` (`--3`), `hd-field` (`--2`, `--3`, `--4`, `--accent`, `--key`), `hd-field__label`, `hd-field__value` | field boxes in four (or three) columns; `--key` is the document's own number           |
+| `hd-checks` (`--boxed`), `hd-check` (`--on`)                                                                    | data-driven checkbox rows; inside a field box they flow on one line                    |
+| `hd-lines`                                                                                                      | ruled free text on 5 mm lines                                                          |
+| `hd-table`, `num`                                                                                               | line table with the accent head row, and right-aligned tabular figures                 |
+| `hd-summary`, `hd-totals`                                                                                       | a note beside the totals block; its last row is the grand total on the dark bar        |
+| `hd-signs`, `hd-signs__stamp`, `hd-sign__title`, `hd-sign__caption`                                             | approval and handover boxes, one with room for a kaşe                                  |
+| `hd-fields`                                                                                                     | a `<dl>` of label and value pairs (receipts)                                           |
+| `hd-note`, `hd-muted`, `hd-mono`, `hd-center`, `hd-text`, `hd-rule`                                             | small print, secondary text, codes, centring, kept line breaks, a dashed divider       |
+| `hd-vat`                                                                                                        | a VAT cell of a line table, its head and its rows alike                                |
+| `hd-without-signs`, `hd-without-vat`, `hd-without-photos`                                                       | on the document or a page: leaves out the signature boxes, the VAT cells or the photos |
+| `hd-keep`, `hd-page-break`                                                                                      | page flow                                                                              |
+| `hd-chart`, `hd-code`, `hd-card…`                                                                               | chart and barcode/QR images, ID card layout                                            |
+| `hd-photos`, `hd-photo`, `hd-photo__image`, `hd-photo__caption`                                                 | a record's photos two a row, each whole (never cropped), captioned                     |
+| `hd-label`, `hd-label__title/__text/__code/__meta/__price`                                                      | a product or part label                                                                |
+| `hd-maint`, `hd-maint__rows/__foot/__phone`                                                                     | the 60 × 40 mm maintenance sticker                                                     |
+| `hd-keytag`, `hd-keytag__rows`, `hd-keytag--guide`                                                              | the 35 × 70 mm key tag; `--guide` draws its die line                                   |
+| `hd-tag__band/__name/__kind/__label/__value`                                                                    | the dark band and write lines of both                                                  |
 
 ## Fonts
 
