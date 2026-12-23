@@ -110,6 +110,15 @@ describe("styles.css", () => {
     }
   });
 
+  test("should stand field boxes two to a row on a roll", () => {
+    expect(CSS).toMatch(
+      /\.hd-doc--receipt \.hd-boxes\s*\{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/
+    );
+    expect(CSS).toMatch(
+      /\.hd-doc--receipt :is\(\.hd-field--3, \.hd-field--4\)\s*\{\s*grid-column: span 2;/
+    );
+  });
+
   test("should keep receipts and labels black only", () => {
     const mono =
       /\.hd-doc--mono,\s*\.hd-doc--receipt,\s*\.hd-doc--label\s*\{([^}]*)\}/.exec(

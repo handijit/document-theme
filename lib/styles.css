@@ -362,6 +362,15 @@
   grid-column: span 4;
 }
 
+/* A roll has room for two: a date or a make stays whole. */
+.hd-doc--receipt .hd-boxes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hd-doc--receipt :is(.hd-field--3, .hd-field--4) {
+  grid-column: span 2;
+}
+
 .hd-field__label {
   font-family: var(--hd-font-mono);
   font-size: 5.2pt;

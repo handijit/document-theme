@@ -7,6 +7,13 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-24
+
+### Fixed
+
+- Field boxes on a roll stand two to a row (`--3` and `--4` take the whole row): four columns broke a date
+  in two on 80 mm.
+
 ## [1.7.0] - 2026-12-24
 
 ### Added
