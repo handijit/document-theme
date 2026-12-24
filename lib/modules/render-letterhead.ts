@@ -5,9 +5,9 @@ import type { DocumentCompany } from "../types";
 
 /** Options of `renderLetterhead`: the document block on the right. */
 type LetterheadOptions = {
-  /** The document's title ("SERVİS İŞ EMRİ", "FATURA"), printed as given. */
+  /** The document's title ("Servis iş emri"); the stylesheet prints it in capitals. */
   title?: string;
-  /** A small mono line under the title ("ARAÇ KABUL · İŞ EMRİ"), printed as given. */
+  /** A small mono line under the title ("Araç kabul · iş emri"), in capitals too. */
   subtitle?: string;
 };
 

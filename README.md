@@ -139,7 +139,7 @@ a table prints whole and the text keeps its width.
 
 The first page's letterhead: logo, name and identity lines (legal name, address, tax office and
 number, MERSİS) on the left; `options.title` and the small mono `options.subtitle` on the right,
-printed as given (write Turkish capitals yourself). Absent, `null` and blank fields leave no
+printed in capitals by the stylesheet, as a section bar is; the document's `lang="tr"` makes them Turkish. Absent, `null` and blank fields leave no
 trace; every value is escaped. Throws a `TypeError` for a company without a name, a field that is
 not a string, a logo that is not a base64 `data:image/(png|jpeg|gif|webp|svg+xml)` URL, or a
 title or subtitle that is not a string.

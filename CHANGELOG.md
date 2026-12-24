@@ -7,6 +7,14 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-24
+
+### Changed
+
+- The theme gives a heading its case: the letterhead's title and subtitle and a section bar print in capitals, whatever
+  the template writes, so two programs' papers no longer differ. Turkish by the document's `lang="tr"` ("teslim fişi"
+  is "TESLİM FİŞİ"). The HTML keeps the words as written; a kept document keeps its own stylesheet and does not change.
+
 ## [1.8.1] - 2026-12-24
 
 ### Fixed

@@ -44,6 +44,17 @@ const selectorClasses = new Set(
 );
 
 describe("styles.css", () => {
+  test("should print every heading in capitals, whatever the template writes", () => {
+    for (const heading of [
+      DOC_CLASSES.letterheadTitle,
+      DOC_CLASSES.letterheadSubtitle,
+      DOC_CLASSES.section,
+    ])
+      expect(
+        new RegExp(`\\.${heading} \\{[^}]*text-transform: uppercase;`).test(CSS)
+      ).toBe(true);
+  });
+
   test("should read ui's tokens", () => {
     expect(INVARIANT_TOKENS.has("--hd-cobalt-600")).toBe(true);
     expect(INVARIANT_TOKENS.has("--hd-font-body")).toBe(true);

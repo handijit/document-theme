@@ -164,12 +164,17 @@
   text-align: right;
 }
 
+/*
+ * A heading is in capitals whatever case the template writes. The page's `lang="tr"` makes them
+ * Turkish (i becomes İ).
+ */
 .hd-letterhead__title {
   font-family: var(--hd-font-display);
   font-size: 15pt;
   font-weight: var(--hd-font-weight-semibold);
   line-height: 1.1;
   letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .hd-letterhead__subtitle {
@@ -179,6 +184,7 @@
   font-size: 5.6pt;
   font-weight: var(--hd-font-weight-medium);
   letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .hd-doc--a5 .hd-letterhead {
@@ -326,6 +332,7 @@
   letter-spacing: 0.12em;
   break-inside: avoid;
   break-after: avoid;
+  text-transform: uppercase;
 }
 
 /* Field boxes: a grid of four columns; each box has a small mono label over its value ----------- */
