@@ -351,6 +351,11 @@
   border: var(--hd-doc-line) solid var(--hd-doc-ink);
 }
 
+/* A box alone has no neighbour to share its right line with: it ends where the text does. */
+:not(.hd-boxes) > .hd-field {
+  margin-right: 0;
+}
+
 .hd-field--2 {
   grid-column: span 2;
 }

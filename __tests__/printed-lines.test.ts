@@ -20,6 +20,11 @@ const BLOCKS: Readonly<Record<string, string>> = {
   "a framed table": framed(totals),
   boxes:
     '<div class="hd-boxes hd-boxes--3"><div class="hd-field hd-field--3">A</div><div class="hd-field">B</div><div class="hd-field">C</div><div class="hd-field">D</div></div>',
+  "a row of one box": `<div class="hd-boxes"><div class="hd-field hd-field--4">A</div></div>`,
+  "a box alone": '<div class="hd-field hd-field--key">Masa 4</div>',
+  "a box alone under boxes":
+    '<div class="hd-boxes"><div class="hd-field hd-field--4">A</div></div><div class="hd-field">B</div>',
+  "a box alone in a frame": framed('<div class="hd-field">A</div>'),
   "a dashed box":
     '<div style="height:8mm;border:var(--hd-doc-line) dashed"></div>',
 };

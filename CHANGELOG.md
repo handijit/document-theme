@@ -7,6 +7,13 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-24
+
+### Fixed
+
+- The right line of a field box that stands alone (an `hd-field` outside `hd-boxes`: "Masa" on a slip,
+  "Tedarikçi" on an order) prints as thick as the left. It reached one line past the text, where the page is cut.
+
 ## [1.8.0] - 2026-12-24
 
 Take it together with `@handijitcom/print` 1.5.0, which sets a roll's page itself.
