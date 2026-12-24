@@ -372,6 +372,14 @@
   grid-column: span 2;
 }
 
+/* What follows the boxes on a roll stands off their last line; more boxes, ticks and ruled lines
+   share it. */
+.hd-doc--receipt
+  :is(.hd-boxes, :not(.hd-boxes) > .hd-field)
+  + :is(p, table, .hd-summary, .hd-fields, .hd-code) {
+  margin-top: 2mm;
+}
+
 .hd-field__label {
   font-family: var(--hd-font-mono);
   font-size: 5.2pt;
@@ -556,7 +564,7 @@
 
 .hd-totals {
   flex: none;
-  min-width: 50mm;
+  min-width: min(50mm, 100%);
   margin: 0 0 0 auto;
   border-collapse: collapse;
   break-inside: avoid;
@@ -652,9 +660,17 @@
 }
 
 .hd-note {
-  margin-top: 2mm;
   font-size: 6.4pt;
   break-inside: avoid;
+}
+
+/* Over the paragraph's own margins (`.hd-doc p`); beside the totals the summary keeps the room. */
+.hd-doc .hd-note {
+  margin-top: 2mm;
+}
+
+.hd-doc .hd-summary > .hd-note {
+  margin-top: 0;
 }
 
 .hd-rule {

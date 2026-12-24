@@ -49,12 +49,21 @@ const cssString = (text: string): string =>
 const runningHeadRules = (text: string): string =>
   `@page{@top-right{content:${cssString(text)};${MARGIN_BOX_FONT};vertical-align:bottom;padding-bottom:3mm}}@page:first{@top-right{content:none}}`;
 
+/**
+ * 1.8: the engine cuts a printed page at its content's width to the fraction, and draws a line on
+ * whole pixels: the right line of a table or a box as wide as the page fell outside, all of it or a
+ * part. The page is this much wider at the right and the document gives it back, so the text keeps
+ * its width and its breaks. `@handijitcom/print` reads the rule when it sets a roll's page itself.
+ */
+const LINE_ROOM_MM = 0.3;
+const LINE_ROOM_RULE = `@media print{.hd-doc{margin-right:${LINE_ROOM_MM}mm}}`;
+
 const SIDES = ["top", "right", "bottom", "left"] as const;
 
 /**
  * The document on a screen (a program's preview, 1.5): the paper at its width with its margins,
  * centred on a neutral backdrop with a light shadow, so it reads as paper in a light and a dark
- * program. Only `@media screen`: the printed page is the `@page` rule alone. A batch's records
+ * program. Only `@media screen`: print does not see it. A batch's records
  * (`hd-sheet`) are drawn as the pages they print on: each at the page's height, the backdrop
  * between them.
  */
@@ -125,7 +134,7 @@ const customSpec = (
  * placed in millimetres, any size (`{ widthMm, heightMm }`), which prints edge to edge.
  * A document puts it in its own `<style>`: the stylesheet cannot, since one page size holds per
  * document. On a screen (a preview) the same paper is drawn as a sheet: its width, its margins,
- * centred with a shadow (`@media screen`, 1.5); print is the `@page` rule only.
+ * centred with a shadow (`@media screen`, 1.5); print is the `@page` rule and its room for the last line (1.8).
  */
 const pageStyle = (
   paper: PaperName | PageSizeMm,
@@ -197,9 +206,16 @@ const pageStyle = (
   }
   const size = `${mm(spec.widthMm)} ${mm(height)}`;
   const sides = [top, right, bottom, left].map((side) => mm(bare ? 0 : side));
-  const margin = bare ? "0" : sides.join(" ");
+  // A page with no margin at the right ends at the paper's own edge: there is no room to give.
+  const hasRoom = !bare && right >= LINE_ROOM_MM;
+  const margin = bare
+    ? "0"
+    : [top, hasRoom ? right - LINE_ROOM_MM : right, bottom, left]
+        .map(mm)
+        .join(" ");
   const head = runningHead === undefined ? "" : runningHeadRules(runningHead);
-  return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}${screenRules(mm(spec.widthMm), mm(height), sides)}`;
+  const room = hasRoom ? LINE_ROOM_RULE : "";
+  return `@page{size:${size};margin:${margin};${hasPageNumbers ? PAGE_NUMBER_RULE : ""}}${head}${room}${screenRules(mm(spec.widthMm), mm(height), sides)}`;
 };
 
 export type { PageStyleOptions };

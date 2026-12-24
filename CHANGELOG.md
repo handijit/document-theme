@@ -7,6 +7,26 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-24
+
+Take it together with `@handijitcom/print` 1.5.0, which sets a roll's page itself.
+
+### Fixed
+
+- **The right line of a table or a box prints as thick as the left.** The engine cut the page at its content's
+  width and drew the line on whole pixels, outside the cut: on A4 the right line was missing, on other papers it
+  was thin. `pageStyle` makes the page 0.3 mm wider at the right and the document gives it back
+  (`@media print`), so the text keeps its width and its line breaks.
+- **A note (`hd-note`) stands 2 mm off what is over it.** The paragraphs' own margins won over it.
+- **What follows field boxes on a roll stands 2 mm off them.** Boxes, ticks and ruled lines that follow still
+  share their line.
+- The totals (`hd-totals`) are never wider than the paper: on 58 mm they were 2 mm wider.
+
+### Added
+
+- A guard reads the PDF the print engine makes: on every paper, and on every page of a long table, the right line
+  is as thick as the left.
+
 ## [1.7.2] - 2026-12-24
 
 ### Fixed

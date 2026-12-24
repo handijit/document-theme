@@ -121,7 +121,7 @@ always prints edge to edge.
 ```ts
 pageStyle("label-50x30", { edgeToEdge: true }); // "@page{size:50mm 30mm;margin:0;}"
 pageStyle({ widthMm: 175, heightMm: 80 }); // a cheque: "@page{size:175mm 80mm;margin:0;}"
-pageStyle("A4", { margins: { top: 45 } }); // "@page{size:210mm 297mm;margin:45mm 12mm 10mm 12mm;}"
+pageStyle("A4", { margins: { top: 45 } }); // "@page{size:210mm 297mm;margin:45mm 11.7mm 10mm 12mm;}" (see below)
 ```
 
 Throws a `RangeError` for an unknown paper, a custom size out of range, a length on a non-roll or
@@ -131,7 +131,9 @@ that is not text or margins that are neither a number nor an object.
 
 On a screen (a program's preview) the same call draws the document as a sheet: its paper's
 width and height, its margins as padding, centred on a neutral backdrop with a light shadow
-(`@media screen`, 1.5). The printed page is the `@page` rule alone.
+(`@media screen`, 1.5). Print does not see it. The page is 0.3 mm wider at the
+right than its margin says and the document (`.hd-doc`, `@media print`) gives it back (1.8): the last line of
+a table prints whole and the text keeps its width.
 
 ### `renderLetterhead(company, options?)`
 

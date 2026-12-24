@@ -4,38 +4,58 @@ import pageStyle from "../lib/modules/page-style";
 import type { PaperName } from "../lib/constants/papers";
 import type { PageSizeMm } from "../lib/types";
 
+/** What the document gives back of the page's own width (1.8). */
+const ROOM = "@media print{.hd-doc{margin-right:0.3mm}}";
+
 /** The printed part of a page's rules: everything before the screen's sheet (1.5). */
 const print = (...args: Parameters<typeof pageStyle>): string =>
-  pageStyle(...args).split("@media screen")[0] as string;
+  (pageStyle(...args).split("@media screen")[0] as string).replace(ROOM, "");
 
 describe("pageStyle", () => {
   test("should write a sheet's size and margins", () => {
     expect(print("A4")).toBe(
-      "@page{size:210mm 297mm;margin:12mm 12mm 10mm 12mm;}"
+      "@page{size:210mm 297mm;margin:12mm 11.7mm 10mm 12mm;}"
     );
     expect(print("A4-landscape")).toBe(
-      "@page{size:297mm 210mm;margin:12mm 12mm 10mm 12mm;}"
+      "@page{size:297mm 210mm;margin:12mm 11.7mm 10mm 12mm;}"
     );
+  });
+
+  test("should keep room at the right for the last line, and the text's width", () => {
+    // Every paper with a margin: the page 0.3 mm wider, the document 0.3 mm narrower.
+    expect(pageStyle("A4")).toContain(
+      `margin:12mm 11.7mm 10mm 12mm;}${ROOM}@media screen`
+    );
+    expect(pageStyle("A4", { margins: { right: 0.3 } })).toContain(
+      `margin:12mm 0mm 10mm 12mm;}${ROOM}`
+    );
+    // No margin to take it from: the page ends at the paper's edge.
+    for (const style of [
+      pageStyle("A4", { margins: { right: 0 } }),
+      pageStyle("A4", { edgeToEdge: true }),
+      pageStyle({ widthMm: 100, heightMm: 50 }),
+    ])
+      expect(style).not.toContain("@media print");
   });
 
   test("should write decimals without trailing zeros", () => {
     expect(print("card-cr80")).toBe(
-      "@page{size:85.6mm 53.98mm;margin:3mm 3mm 3mm 3mm;}"
+      "@page{size:85.6mm 53.98mm;margin:3mm 2.7mm 3mm 3mm;}"
     );
   });
 
   test("should write a label as its own page", () => {
     expect(print("label-50x30")).toBe(
-      "@page{size:50mm 30mm;margin:2mm 2mm 2mm 2mm;}"
+      "@page{size:50mm 30mm;margin:2mm 1.7mm 2mm 2mm;}"
     );
   });
 
   test("should take a roll's length, rounded to hundredths", () => {
     expect(print("receipt-80")).toBe(
-      "@page{size:80mm 297mm;margin:3mm 4mm 3mm 4mm;}"
+      "@page{size:80mm 297mm;margin:3mm 3.7mm 3mm 4mm;}"
     );
     expect(print("receipt-80", { lengthMm: 143.456 })).toBe(
-      "@page{size:80mm 143.46mm;margin:3mm 4mm 3mm 4mm;}"
+      "@page{size:80mm 143.46mm;margin:3mm 3.7mm 3mm 4mm;}"
     );
     expect(print("receipt-58", { lengthMm: 5000 })).toContain(
       "size:58mm 5000mm"
@@ -48,7 +68,7 @@ describe("pageStyle", () => {
       '@bottom-right{content:"Sayfa " counter(page) " / " counter(pages);'
     );
     // Without the semicolon the margin declaration swallows the box and no number prints.
-    expect(style).toContain("margin:12mm 12mm 10mm 12mm;@bottom-right{");
+    expect(style).toContain("margin:12mm 11.7mm 10mm 12mm;@bottom-right{");
     expect(style.endsWith("}}")).toBe(true);
     expect(print("A5", { pageNumbers: false })).not.toContain("@bottom");
   });
@@ -64,7 +84,7 @@ describe("pageStyle", () => {
       runningHead: 'Örnek "Oto" \\ Servis\n0216',
     });
     expect(style).toBe(
-      "@page{size:210mm 297mm;margin:12mm 12mm 10mm 12mm;}" +
+      "@page{size:210mm 297mm;margin:12mm 11.7mm 10mm 12mm;}" +
         '@page{@top-right{content:"Örnek \\"Oto\\" \\\\ Servis 0216";font-family:var(--hd-font-mono);font-size:5.6pt;font-weight:500;letter-spacing:.1em;color:black;vertical-align:bottom;padding-bottom:3mm}}' +
         "@page:first{@top-right{content:none}}"
     );
@@ -123,19 +143,19 @@ describe("pageStyle", () => {
     );
     expect(
       print("label-50x30", { edgeToEdge: "yes" as unknown as boolean })
-    ).toBe("@page{size:50mm 30mm;margin:2mm 2mm 2mm 2mm;}");
+    ).toBe("@page{size:50mm 30mm;margin:2mm 1.7mm 2mm 2mm;}");
   });
 
   test("should set the margins of a named paper, all at once or side by side", () => {
     expect(print("A4", { margins: 20 })).toBe(
-      "@page{size:210mm 297mm;margin:20mm 20mm 20mm 20mm;}"
+      "@page{size:210mm 297mm;margin:20mm 19.7mm 20mm 20mm;}"
     );
-    expect(print("A5", { margins: { top: 45, left: 0, right: 12.345 } })).toBe(
-      "@page{size:148mm 210mm;margin:45mm 12.35mm 8mm 0mm;}"
+    expect(print("A5", { margins: { top: 45, left: 0, right: 12.35 } })).toBe(
+      "@page{size:148mm 210mm;margin:45mm 12.05mm 8mm 0mm;}"
     );
     expect(
       print("receipt-80", { lengthMm: 100, margins: { bottom: 10 } })
-    ).toBe("@page{size:80mm 100mm;margin:3mm 4mm 10mm 4mm;}");
+    ).toBe("@page{size:80mm 100mm;margin:3mm 3.7mm 10mm 4mm;}");
     expect(pageStyle("A4", { margins: {}, pageNumbers: true })).toBe(
       pageStyle("A4", { pageNumbers: true })
     );
@@ -223,12 +243,14 @@ describe("pageStyle", () => {
   test("should draw the paper as a sheet on a screen, and leave print untouched (1.5)", () => {
     const rules = pageStyle("A5");
     const [printed, screen] = rules.split("@media screen");
-    expect(printed).toBe("@page{size:148mm 210mm;margin:10mm 10mm 8mm 10mm;}");
+    expect(printed).toBe(
+      `@page{size:148mm 210mm;margin:10mm 9.7mm 8mm 10mm;}${ROOM}`
+    );
     expect(printed).not.toMatch(/box-shadow|background|width:/u);
     expect(`@media screen${String(screen)}`).toBe(
       "@media screen{html{background:var(--hd-ink-200);padding:6mm 0}.hd-doc{width:148mm;min-height:210mm;padding:10mm 10mm 8mm 10mm;margin:0 auto;box-shadow:0 0.5mm 3mm color-mix(in srgb,var(--hd-ink-900) 22%,transparent)}.hd-sheet:has(+ .hd-sheet){min-height:calc(210mm - 10mm - 8mm)}.hd-sheet + .hd-sheet{margin:8mm -10mm 0 -10mm;padding:10mm 10mm 0 10mm;border-top:6mm solid var(--hd-ink-200)}}"
     );
-    expect(rules).not.toContain("@media print");
+    expect(rules.split("@media print")).toHaveLength(2);
     // The sheet follows the page: its own margins, a roll's length, an edge-to-edge page.
     expect(pageStyle("A4", { margins: 20 })).toContain(
       "padding:20mm 20mm 20mm 20mm"
